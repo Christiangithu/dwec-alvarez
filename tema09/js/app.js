@@ -166,6 +166,21 @@ function anotar3(e, fase) {
 //         está marcada y la caja que escucha es #medio (e.currentTarget.id), pare la propagación con
 //         e.stopPropagation(). Para que se vea, añade « → stopPropagation()» a la última línea:
 //         registro3.lastElementChild.append(" → stopPropagation()").
+document.querySelectorAll("#exterior, #medio, #interior").forEach((caja) => {
+  caja.addEventListener("click", (e) => {
+    if (verCaptura.checked) {
+      anotar3(e, "captura");
+    }
+  }, true);
+
+  caja.addEventListener("click", (e) => {
+    anotar3(e, "burbujeo");
+    if (pararEnMedio.checked && e.currentTarget.id === "medio") {
+      e.stopPropagation();
+      registro3.lastElementChild.append(" → stopPropagation()");
+    }
+  });
+});
 
 
 // ============================================================
@@ -185,13 +200,47 @@ function actualizarTotal() {
 //       <button type="button" class="btn-close" aria-label="Borrar">, y añádelo a #ideas.
 //       Ojo: sin addEventListener. De los clics ya se encarga la lista.
 function crearIdea(texto) {
+  const li = document.createElement("li");
+  li.classList.add("list-group-item", "d-flex", "align-items-center", "gap-2");
 
+  const span = document.createElement("span");
+  span.classList.add("flex-grow-1");
+  span.textContent = texto;
+
+  const btnBorrar = document.createElement("button");
+  btnBorrar.type = "button";
+  btnBorrar.classList.add("btn-close");
+  btnBorrar.setAttribute("aria-label", "Borrar");
+
+  li.append(span, btnBorrar);
+  ideas.append(li);
+  console.log(`Ejercicio 4 · Idea añadida: ${texto}`);
 }
 
 // TODO: submit de #formIdea: cancela el envío. Si #idea está vacía (trim), márcala con "is-invalid" (el aviso ya
 //       está en el HTML) y no sigas. Si no, quítale "is-invalid", llama a crearIdea(), vacía el formulario con
 //       e.target.reset() y llama a actualizarTotal().
 //       Y al escribir en #idea (evento input), quítale "is-invalid".
+const formIdea = document.querySelector("#formIdea");
+
+formIdea.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const texto = idea.value.trim();
+
+  if (texto === "") {
+    idea.classList.add("is-invalid");
+    return;
+  }
+
+  idea.classList.remove("is-invalid");
+  crearIdea(texto);
+  e.target.reset();
+  actualizarTotal();
+});
+
+idea.addEventListener("input", () => {
+  idea.classList.remove("is-invalid");
+});
 
 // TODO: la delegación. UN solo manejador de click en #ideas, no uno en cada <li>:
 //       · const li = e.target.closest("li"); si es null, no hagas nada;
@@ -199,6 +248,23 @@ function crearIdea(texto) {
 //       · si no, alterna en el li las clases "text-decoration-line-through" y "text-body-secondary";
 //       · al final, actualizarTotal().
 //       Comprueba que funciona igual con las dos ideas del HTML que con las que añades.
+ideas.addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li === null) {
+    return;
+  }
+
+  if (e.target.classList.contains("btn-close")) {
+    console.log(`Ejercicio 4 · Idea borrada: ${li.querySelector("span").textContent}`);
+    li.remove();
+  } else {
+    li.classList.toggle("text-decoration-line-through");
+    li.classList.toggle("text-body-secondary");
+    console.log(`Ejercicio 4 · Idea alternada: ${li.querySelector("span").textContent}`);
+  }
+
+  actualizarTotal();
+});
 
 actualizarTotal();
 
