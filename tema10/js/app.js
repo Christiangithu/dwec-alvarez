@@ -14,12 +14,10 @@
 // ============================================================
 // Ejercicio 1 · Módulos: lo que usa el controlador
 // ============================================================
-
-// TODO: en index.html, cambia el <script> por un módulo: type="module" (y quita defer).
-// TODO: importa aquí lo que usa este archivo, una línea por módulo. Quita las // y ya está:
-// import { crearBebida, anadirExtra } from "./bebidas.js";
-// import { Pedido } from "./pedido.js";
-// import { pintarPedido, pintarContador, anotar } from "./vista.js";
+//Controlador de la cafetería y módulos usados por el controlador
+import { crearBebida, anadirExtra } from "./bebidas.js";
+import { Pedido } from "./pedido.js";
+import { pintarPedido, pintarContador, anotar, firmar } from "./vista.js";
 
 console.log("app.js cargado como módulo");
 
@@ -27,37 +25,38 @@ console.log("app.js cargado como módulo");
 // ============================================================
 // El pedido único (Singleton): pida quien lo pida, siempre el mismo (viene hecho)
 // ============================================================
-
+// Crear o obtener el pedido único
 const pedido = Pedido.obtener();
 
 
 // ============================================================
 // Ejercicio 3 · Los observadores: las partes de la vista que se actualizan solas
 // ============================================================
+// Funciones que actualizan la vista
 
-// TODO: suscribe al pedido las tres funciones de la vista, una por línea:
-//       pedido.suscribir(pintarPedido);   y lo mismo con pintarContador y con anotar.
-//       Ojo: se pasa la función, sin paréntesis.
-// TODO: suscribe también tu observador firmar (y añádelo al import de vista.js de arriba).
+pedido.suscribir(pintarPedido);
+pedido.suscribir(pintarContador);
+pedido.suscribir(anotar);
+pedido.suscribir(firmar);
 
 
 // ============================================================
 // Añadir una bebida: la fábrica y los decoradores (viene hecho)
 // ============================================================
-
+// Añade una bebida al pedido
 document.querySelector("#carta").addEventListener("submit", (e) => {
   e.preventDefault();
   const datos = new FormData(e.target);
 
-  let bebida = crearBebida(datos.get("bebida"));         // la Factoría
+  let bebida = crearBebida(datos.get("bebida"));
   if (bebida === null) {
     return;
   }
-  for (const extra of datos.getAll("extra")) {           // los Decoradores, uno sobre otro
+  for (const extra of datos.getAll("extra")) {
     bebida = anadirExtra(bebida, extra);
   }
 
-  pedido.anadir(bebida);                                 // el modelo avisa, y la vista se pinta sola
+  pedido.anadir(bebida);
   console.log(`Añadida: ${bebida.nombre} (${bebida.precio().toFixed(2)} €)`);
 });
 
@@ -79,5 +78,5 @@ document.querySelector("#vaciar").addEventListener("click", () => {
   console.log("Pedido vaciado");
 });
 
-// TODO (ejercicio 3): la primera pintura. Al final de todo, pedido.notificar();
-//       para que los observadores enseñen el pedido vacío nada más abrir la página.
+// Para que los observadores enseñen el pedido vacío nada más abrir la página.
+pedido.notificar();
