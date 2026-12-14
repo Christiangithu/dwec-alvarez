@@ -7,6 +7,7 @@
   Escribe tu código donde pone TODO y, cuando termines, borra el TODO.
 */
 
+// Modelo del pedido, para guardar las bebidas y avisa cuando hay cambios.
 export class Pedido {
 
   // ============================================================
@@ -21,7 +22,8 @@ export class Pedido {
     }
     return Pedido.instancia;
   }
-
+  
+// Inicializa las bebidas y los observadores.
   constructor() {
     this.bebidas = [];
     this.observadores = [];                    // las funciones a las que hay que avisar
@@ -33,12 +35,13 @@ export class Pedido {
   // ============================================================
 
   suscribir(observador) {
-    // TODO: guarda la función observador en el array this.observadores (con push).
+    // Guarda la función que recibirá las actualizaciones.
+    this.observadores.push(observador);
   }
 
   notificar() {
-    // TODO: llama a cada observador pasándole el pedido. Con forEach y una flecha:
-    //       this.observadores.forEach((observador) => observador(this));
+    // Recorrer cada observador y enviarle el pedido actual.
+    this.observadores.forEach((observador) => observador(this));
   }
 
 
@@ -48,16 +51,19 @@ export class Pedido {
     this.notificar();
   }
 
+  // Elimina una bebida según su posición.
   quitar(posicion) {
     this.bebidas.splice(posicion, 1);
     this.notificar();
   }
 
+  // Vacía el pedido.
   vaciar() {
     this.bebidas = [];
     this.notificar();
   }
 
+  // Calcula el precio total sumando todas las bebidas.
   total() {
     return this.bebidas.reduce((suma, bebida) => suma + bebida.precio(), 0);
   }

@@ -15,6 +15,7 @@ export function pintarPedido(pedido) {
   const lista = document.querySelector("#lineas");
   lista.textContent = "";
 
+  // Si no hay bebidas, muestra un mensaje vacío.
   if (pedido.bebidas.length === 0) {
     const vacio = document.createElement("li");
     vacio.classList.add("list-group-item", "text-body-secondary");
@@ -22,6 +23,7 @@ export function pintarPedido(pedido) {
     lista.append(vacio);
   }
 
+  // Crea una línea para cada bebida.
   pedido.bebidas.forEach((bebida, posicion) => {
     const li = document.createElement("li");
     li.classList.add("list-group-item", "d-flex", "align-items-center", "gap-2");
@@ -44,6 +46,7 @@ export function pintarPedido(pedido) {
     lista.append(li);
   });
 
+  // Actualiza el total del pedido.
   document.querySelector("#total").textContent = formatearPrecio(pedido.total());
 }
 
@@ -71,6 +74,7 @@ export function anotar(pedido) {
 }
 
 
-// TODO (ejercicio 3): tu observador. Escribe y exporta la función firmar(pedido), que escriba en #firma
-//       «Te atiende Christian · 3 bebidas». Para el número de bebidas, usa cuantas(pedido), que está arriba.
-//       Pista: como en pintarContador, con document.querySelector("#firma").textContent = `…`;
+// Muestra el nombre y el número de bebidas del pedido.
+export function firmar(pedido) {
+  document.querySelector("#firma").textContent = `Te atiende Christian · ${cuantas(pedido)}`;
+}
