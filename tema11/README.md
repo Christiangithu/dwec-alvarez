@@ -1,30 +1,18 @@
 # Tarea 11 · Escribe menos: de JavaScript a jQuery
 
-**Autor:** [Tu nombre y apellidos] · Desarrollo Web en Entorno Cliente (DWEC) · 2.º DAW · Curso 2026-27
+**Autor:** Christian Alvarez · Desarrollo Web en Entorno Cliente (DWEC) · 2.º DAW · Curso 2026-27
 
-> **Plantilla de la tarea 11.** Cómo usarla:
->
-> 1. Copia esta carpeta en tu repositorio de DWEC y cámbiale el nombre a `tema11`.
-> 2. `vanilla.html` y `js/vanilla.js` funcionan ya: son la versión de referencia, con el JavaScript de siempre. **No se tocan.**
-> 3. Tu trabajo está en `js/app.js`, donde pone `TODO`: hacer lo mismo con jQuery. El bloque 0 viene hecho como modelo.
-> 4. En `app.js`, nada de `querySelector`, `addEventListener` ni `classList`. En los manejadores de jQuery, `function` y `$(this)`.
-> 5. Pon tu nombre en las dos páginas (navbar, título y pie) y ábrelas con Live Server.
-> 6. Sustituye las imágenes de `capturas/` por las tuyas, **con el mismo nombre**.
-> 7. Todo lo que va entre [corchetes] es un hueco: cámbialo por lo tuyo. Al terminar, borra este aviso.
-
-[Una o dos líneas: qué hay en esta carpeta y cómo se prueba.]
+Esta carpeta contiene el tablón de avisos de 2.º DAW en dos versiones que funcionan igual: `vanilla.html` (con `js/vanilla.js`, JavaScript estándar) e `index.html` (con `js/app.js`, traducido a jQuery 3.8.0), compartiendo los mismos datos en `js/datos.js`. Se prueba abriendo `index.html` con Live Server.
 
 | Bloque | Qué hace | Líneas en JavaScript | Líneas en jQuery |
 |---|---|---|---|
-| 0 (modelo) | Pintar los avisos | [ ] | [ ] |
-| 1 | Contador y «Marcar todo como leído» | [ ] | [ ] |
-| 2 | Tamaño del texto y buscador | [ ] | [ ] |
-| 3 | Panel y formulario | [ ] | [ ] |
-| 4 | Preguntas frecuentes | [ ] | [ ] |
-| 5 | Borrar con efecto | [ ] | [ ] |
-| **Total** | | **[ ]** | **[ ]** |
-
-(Cuenta las líneas de código de cada bloque, sin las vacías ni los comentarios.)
+| 0 (modelo) | Pintar los avisos | 37 | 12 |
+| 1 | Contador y «Marcar todo como leído» | 12 | 8 |
+| 2 | Tamaño del texto y buscador | 22 | 12 |
+| 3 | Panel y formulario | 31 | 27 |
+| 4 | Preguntas frecuentes | 16 | 9 |
+| 5 | Borrar con efecto | 17 | 10 |
+| **Total** | | **135** | **78** |
 
 ## Capturas
 
@@ -32,40 +20,44 @@
 
 <img src="capturas/a-pagina.png" alt="El tablón con jQuery recién cargado" width="600">
 
-[Tu nombre en la navbar, los avisos y el contador. ¿Se diferencia en algo de `vanilla.html`?]
+Se ve mi nombre en la navbar, los 5 avisos iniciales y el contador en `5`. Visualmente es idéntica a `vanilla.html`: la diferencia no está en lo que ve el usuario, sino en cómo está programada por dentro (con jQuery en lugar de DOM estándar).
 
 ### b) jQuery en la consola
 
 <img src="capturas/b-consola.png" alt="La consola con jQuery.fn.jquery, $('.aviso') y document.querySelectorAll('.aviso')" width="600">
 
-[Con la consola abierta (F12) en `index.html`, escribe `jQuery.fn.jquery`, `$(".aviso")` y `document.querySelectorAll(".aviso")`. ¿Qué versión carga la página? ¿Qué devuelve cada selección y en qué se diferencian?]
+La página carga la versión **`3.8.0`** de jQuery.
+- `$(".aviso")` devuelve un **objeto jQuery** (una colección con los 5 elementos y los métodos propios de jQuery, como `.addClass()`, `.hide()`, etc.).
+- `document.querySelectorAll(".aviso")` devuelve un **`NodeList`** estándar del DOM, que contiene los elementos pero no tiene los métodos de jQuery (si se quiere cambiar todos, hay que recorrerlo con `forEach`).
 
 ### c) Ejercicio 2: eventos
 
 <img src="capturas/c-eventos.png" alt="La lista con el texto grande y el buscador filtrando" width="600">
 
-[Con A+ activo y una palabra en el buscador. ¿Cuántos `on()` has necesitado para los tres botones del tamaño? ¿Y cuántos `addEventListener` hay en `vanilla.js`?]
+En jQuery he necesitado **un solo `on("click")`** para los tres botones de tamaño (`$(".tamano").on("click", ...)`) porque aplica el evento a toda la selección a la vez. En `vanilla.js` también hay una sola llamada a `addEventListener`, pero tiene que ir dentro de un `forEach` para engancharla botón por botón (en ejecución, se crean tres escuchadores distintos).
 
 ### d) Ejercicio 3: el formulario
 
 <img src="capturas/d-formulario.png" alt="El panel del nuevo aviso abierto, con el error en el título vacío" width="600">
 
-[El panel abierto y el error al publicar con el título vacío. ¿Qué diferencia ves al abrir el panel en las dos páginas?]
+Al abrir el panel en `vanilla.html` aparece y desaparece de golpe porque simplemente añade o quita la clase `d-none`. En `index.html`, gracias a `.slideToggle()` y `.slideUp()` de jQuery (y usando `style="display: none"` en vez de `d-none`), el panel se despliega y se recoge con una animación suave tipo persiana.
 
 ### e) Ejercicio 4: las preguntas frecuentes
 
 <img src="capturas/e-faq.png" alt="Las preguntas frecuentes con una abierta" width="600">
 
-[Una pregunta abierta. ¿Cómo sabe tu código si la pregunta pulsada estaba abierta?]
+Antes de cerrar todas las respuestas, el código guarda en una variable si la pregunta pulsada estaba abierta comprobando su atributo HTML con `$(this).attr("aria-expanded") === "true"`. Después las cierra todas y, solo si esa variable era `false` (estaba cerrada), vuelve a abrir la pulsada.
 
 ## Reflexión
 
-[De 5 a 8 líneas: ¿en qué bloques se nota más jQuery y por qué? ¿Hay alguno en el que apenas ahorres líneas? ¿Qué ha cambiado al hacer los efectos?]
+Donde más se nota jQuery es en el bloque 0 (crear y pintar elementos pasa de 37 a 12 líneas) y en los bloques 2, 4 y 5, gracias a la iteración implícita (actuar sobre varios elementos sin `forEach`), el encadenamiento de métodos y la delegación de eventos integrada en `on()`. En cambio, en el bloque 3 (el formulario) apenas se ahorran líneas porque la lógica de validación (`preventDefault`, comprobar el título vacío, crear el objeto aviso y hacer `unshift`) es exactamente la misma que en JavaScript normal. Donde más mejora la legibilidad es en los efectos: en lugar de usar `element.animate()` y esperar a `onfinish`, basta con una línea de `.slideToggle()` o `.fadeOut(300, callback)`.
 
 ## Fuentes
 
-- [Título de la página](https://enlace-a-la-fuente)
+- [Documentación oficial de jQuery](https://api.jquery.com/)
+- [Bootstrap 5.3 Documentation](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
+- [Apuntes Tema 11 · DWEC (Davante)](https://davante.es)
 
 ## Uso de IA
 
-[Si has usado IA: qué herramienta, para qué y qué hiciste después con su respuesta. Si no la has usado, borra este apartado.]
+Se ha utilizado **Gemini** como apoyo para mejorar la claridad de los comentarios del código y redactar la estructura del `README.md`. Después se ha revisado el código en local con Live Server, comprobando que se usara `function` y `$(this)` en los manejadores y verificando el funcionamiento de cada bloque en el navegador y en la consola.
