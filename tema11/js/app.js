@@ -36,13 +36,20 @@ function pintarAvisos() {
 // El número de avisos en la etiqueta y el mensaje «No hay avisos» si no queda ninguno
 function actualizarContador() {
   // TODO: cuenta los .aviso con .length y escríbelo en #total con .text()
+  const total = $(".aviso").length;
+  $("#total").text(total);
+
   // TODO: #sinAvisos lleva d-none si hay avisos: .toggleClass("d-none", condición)
+  $("#sinAvisos").toggleClass("d-none", total > 0);
 }
 
 // Todos los avisos, más claros
 function marcarTodosLeidos() {
   // TODO: la clase opacity-50 a todos los .aviso, en una línea y sin forEach
+  const marcados = $(".aviso").addClass("opacity-50");
+
   // TODO: un console.log con cuántos avisos se han marcado
+  console.log("Marcados como leídos:", marcados.length);
 }
 
 
@@ -61,19 +68,38 @@ $(function () {
   //   - a #lista se le quitan "small fs-5" y se le pone la clase del botón: $(this).data("clase")
   //   - el botón pulsado, active; sus hermanos, sin active: .siblings()
   //   - un console.log con el texto del botón
+  $(".tamano").on("click", function () {
+    const clase = $(this).data("clase");
+    $("#lista").removeClass("small fs-5").addClass(clase);
+    $(this).addClass("active").siblings().removeClass("active");
+    console.log("Tamaño:", $(this).text());
+  });
 
   // TODO: on("input") en #buscar:
   //   - el texto con $(this).val(), sin espacios y en minúsculas
   //   - recorre los .aviso con .each() y muestra u oculta cada uno con .toggle(true/false),
   //     según si su .text() incluye el texto buscado
+  $("#buscar").on("input", function () {
+    const texto = $(this).val().trim().toLowerCase();
+    $(".aviso").each(function () {
+      const coincide = $(this).text().toLowerCase().includes(texto);
+      $(this).toggle(coincide);
+    });
+  });
 
 
   // ----------------------------------------------------------
   // Bloque 3 · Formulario  (ejercicio 3)
   // ----------------------------------------------------------
   // TODO: #abrirNuevo abre y cierra #panelNuevo con .slideToggle()
+  $("#abrirNuevo").on("click", function () {
+    $("#panelNuevo").slideToggle();
+  });
 
   // TODO: al escribir en #tituloAviso, se le quita is-invalid
+  $("#tituloAviso").on("input", function () {
+    $(this).removeClass("is-invalid");
+  });
 
   // TODO: on("submit") en #formAviso, como en vanilla.js:
   //   - e.preventDefault()
@@ -82,6 +108,27 @@ $(function () {
   //   - avisos.unshift(aviso), $("#lista").prepend(crearAviso(aviso)) y actualizarContador()
   //   - this.reset() (this es el formulario) y cierra el panel con .slideUp()
   //   - un console.log con el aviso publicado
+  $("#formAviso").on("submit", function (e) {
+    e.preventDefault();
+    const campoTitulo = $("#tituloAviso");
+    const titulo = campoTitulo.val().trim();
+    campoTitulo.toggleClass("is-invalid", titulo === "");
+    if (titulo === "") {
+      return;
+    }
+    const aviso = {
+      id: Date.now(),
+      titulo: titulo,
+      categoria: $("#categoriaAviso").val(),
+      texto: $("#textoAviso").val().trim(),
+    };
+    avisos.unshift(aviso);
+    $("#lista").prepend(crearAviso(aviso));
+    actualizarContador();
+    this.reset();
+    $("#panelNuevo").slideUp();
+    console.log("Aviso publicado:", aviso);
+  });
 
 
   // ----------------------------------------------------------
@@ -92,6 +139,15 @@ $(function () {
   //   - todas las preguntas: aria-expanded "false" y su .signo con "+" (.find())
   //   - todas las respuestas: .slideUp()
   //   - si no estaba abierta: la suya, aria-expanded "true" y "−", y su respuesta con .next() y .slideDown()
+  $(".pregunta").on("click", function () {
+    const abierta = $(this).attr("aria-expanded") === "true";
+    $(".pregunta").attr("aria-expanded", "false").find(".signo").text("+");
+    $(".respuesta").slideUp();
+    if (!abierta) {
+      $(this).attr("aria-expanded", "true").find(".signo").text("−");
+      $(this).next().slideDown();
+    }
+  });
 
 
   // ----------------------------------------------------------
@@ -102,4 +158,14 @@ $(function () {
   //   - fuera del array con filter()
   //   - .fadeOut(300, function () { … }) y, al terminar, $(this).remove() y actualizarContador()
   //   - un console.log con el id borrado
+  $("#lista").on("click", ".btn-close", function () {
+    const aviso = $(this).closest(".aviso");
+    const id = aviso.data("id");
+    avisos = avisos.filter((a) => a.id !== id);
+    aviso.fadeOut(300, function () {
+      $(this).remove();
+      actualizarContador();
+    });
+    console.log("Aviso borrado:", id);
+  });
 });
